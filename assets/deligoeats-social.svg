@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">DeliGo Eats — A tua comida, mais perto de ti</title>
+<desc id="desc">Imagem de apresentação DeliGo Eats, com uma refeição ilustrada e a marca em vermelho, laranja e branco.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7f2"/><stop offset="1" stop-color="#ffe0d5"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ed1c24"/><stop offset="1" stop-color="#a90d18"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#7b2020" flood-opacity=".18"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="1050" cy="75" r="210" fill="#ffc5a7" opacity=".35"/>
+<circle cx="1100" cy="570" r="240" fill="#ed1c24" opacity=".08"/>
+<path d="M0 500 C220 430 350 670 600 590 S980 440 1200 520 V630 H0Z" fill="#fff" opacity=".7"/>
+<g transform="translate(80 88)">
+ <rect x="0" y="0" width="74" height="74" rx="22" fill="url(#red)"/>
+ <path d="M18 40 C25 20 50 18 58 37 C48 34 42 38 39 53 C32 44 25 42 18 40Z" fill="#fff"/>
+ <text x="98" y="52" font-family="Arial,Helvetica,sans-serif" font-size="54" font-weight="900" fill="#241717">DeliGo <tspan fill="#ed1c24">Eats</tspan></text>
+</g>
+<g transform="translate(82 260)">
+ <text x="0" y="0" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" letter-spacing="5" fill="#ed1c24">SABOR LOCAL. PEDIDOS SIMPLES.</text>
+ <text x="0" y="88" font-family="Arial,Helvetica,sans-serif" font-size="68" font-weight="900" fill="#241717">A tua comida,</text>
+ <text x="0" y="166" font-family="Arial,Helvetica,sans-serif" font-size="68" font-weight="900" fill="#ed1c24">mais perto de ti.</text>
+ <text x="0" y="225" font-family="Arial,Helvetica,sans-serif" font-size="25" fill="#665454">Descobre restaurantes, consulta menus e prepara o teu pedido.</text>
+ <rect x="0" y="270" width="270" height="62" rx="31" fill="url(#red)"/>
+ <text x="135" y="310" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="800" fill="#fff">DeliGo Eats</text>
+</g>
+<g filter="url(#shadow)" transform="translate(850 315)">
+ <circle cx="0" cy="0" r="190" fill="#fff"/>
+ <circle cx="0" cy="0" r="158" fill="#f4e6d7"/>
+ <circle cx="0" cy="0" r="138" fill="#fff"/>
+ <ellipse cx="0" cy="28" rx="118" ry="92" fill="#d84c22"/>
+ <ellipse cx="0" cy="4" rx="118" ry="88" fill="#f5a623"/>
+ <path d="M-95 -5 Q-40 -65 5 -18 T95 -12 Q62 70 -12 75 Q-70 60 -95 -5Z" fill="#4f8a42"/>
+ <g fill="#f6e4b8"><ellipse cx="-50" cy="-18" rx="26" ry="14" transform="rotate(-25 -50 -18)"/><ellipse cx="30" cy="25" rx="30" ry="15" transform="rotate(18 30 25)"/><ellipse cx="62" cy="-35" rx="20" ry="12" transform="rotate(-15 62 -35)"/></g>
+ <g fill="#ed1c24"><circle cx="-18" cy="-52" r="16"/><circle cx="65" cy="16" r="13"/><circle cx="-68" cy="40" r="12"/></g>
+ <g fill="#fff"><circle cx="3" cy="-18" r="9"/><circle cx="44" cy="-65" r="8"/></g>
+</g>
+<g transform="translate(1000 115) rotate(12)" filter="url(#shadow)">
+ <rect x="-34" y="-55" width="68" height="125" rx="18" fill="#ed1c24"/>
+ <rect x="-23" y="-38" width="46" height="85" rx="9" fill="#fff4ed"/>
+ <path d="M-12 -16 L12 -16 M-12 0 L12 0 M-12 16 L4 16" stroke="#ed1c24" stroke-width="7" stroke-linecap="round"/>
+</g>
+</svg>
