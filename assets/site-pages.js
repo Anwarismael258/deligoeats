@@ -17,9 +17,15 @@
     var target = document.getElementById('pageRestaurants');
     if (!target) return;
     try {
-      var response = await fetch(SUPA + '/rest/v1/rpc/get_public_restaurants', { method: 'POST', headers: headers, body: JSON.stringify({ p_search: null, p_category: null, p_neighborhood: null, p_city: null, p_sort_by: 'rating', p_limit: 100, p_offset: 0 }) });
-      if (!response.ok) throw new Error('Falha ao carregar restaurantes');
-      var allItems = (await response.json()).filter(function (item) { return item.is_open === true; });
+      var allItems = [], batch = [], offset = 0;
+      do {
+        var response = await fetch(SUPA + '/rest/v1/rpc/get_public_restaurants', { method: 'POST', headers: headers, body: JSON.stringify({ p_search: null, p_category: null, p_neighborhood: null, p_city: null, p_sort_by: 'rating', p_limit: 100, p_offset: offset }) });
+        if (!response.ok) throw new Error('Falha ao carregar restaurantes');
+        batch = await response.json();
+        allItems = allItems.concat(batch.filter(function (item) { return item.is_open === true; }));
+        offset += 100;
+      } while (batch.length === 100 && offset < 10000);
+      allRestaurants = allItems;
       window.allRestaurants = allItems;
       var searchInput = document.getElementById('pageRestaurantSearch');
       var categoryInput = document.getElementById('pageCategory');
@@ -89,8 +95,9 @@
         pageView.innerHTML = shell('Restaurante indisponível', 'Este restaurante já não está activo ou não está disponível publicamente.', '<a class="red page-button" href="/restaurantes">Explorar restaurantes activos</a>');
         return;
       }
-      window.allRestaurants = window.allRestaurants || [];
-      if (!window.allRestaurants.some(function (item) { return item.id === found.id; })) window.allRestaurants.push(found);
+      allRestaurants = allRestaurants || [];
+      if (!allRestaurants.some(function (item) { return item.id === found.id; })) allRestaurants.push(found);
+      window.allRestaurants = allRestaurants;
       var place = [found.neighborhood, found.city].filter(Boolean).join(', ');
       var description = [found.name, found.category || 'Restaurante', place, found.description].filter(Boolean).join(' — ');
       var path = '/restaurante/' + route.split('/').pop();
