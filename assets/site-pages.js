@@ -44,7 +44,7 @@
   }
 
   function navigate() {
-    var path = location.pathname.replace(/^\\/+|\\/+$/g, '');
+    var path = location.pathname.split('/').filter(Boolean).join('/');
     var route = path || (location.hash || '#home').slice(1).split('?')[0] || 'home';
     renderPage(route);
     var currentPath = path ? '/' + path : '/';
