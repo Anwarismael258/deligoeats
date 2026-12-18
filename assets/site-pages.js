@@ -20,7 +20,11 @@
       var response = await fetch(SUPA + '/rest/v1/rpc/get_public_restaurants', { method: 'POST', headers: headers, body: JSON.stringify({ p_search: null, p_category: null, p_neighborhood: null, p_city: null, p_sort_by: 'rating', p_limit: 100, p_offset: 0 }) });
       var search = (document.getElementById('pageRestaurantSearch').value || '').toLowerCase();
       var category = document.getElementById('pageCategory').value;
-      var items = (await response.json()).filter(function (item) { return item.is_open === true && (!search || (item.name + ' ' + (item.description || '')).toLowerCase().includes(search)) && (!category || item.category === category); });
+      if (!response.ok) throw new Error('Não foi possível consultar os restaurantes.');
+      var allItems = await response.json();
+      if (!Array.isArray(allItems)) throw new Error('Resposta inválida do serviço de restaurantes.');
+      window.allRestaurants = allItems.filter(function (item) { return item.is_open === true; });
+      var items = window.allRestaurants.filter(function (item) { return (!search || (item.name + ' ' + (item.description || '')).toLowerCase().includes(search)) && (!category || item.category === category); });
       target.innerHTML = items.length ? items.map(function (item) { return '<article class="restaurant" onclick="openRestaurant(\'' + item.id + '\')"><img class="rest-img" src="' + (item.image_url || 'assets/deligo-icon.png') + '"><div class="rest-body"><h3>' + item.name + '</h3><div class="meta"><span>' + (item.category || 'Restaurante') + ' · ' + (item.neighborhood || item.city || 'Maputo') + '</span><span class="rating">★ ' + (item.rating || 'Novo') + '</span></div></div></article>'; }).join('') : '<div class="empty">Nenhum restaurante ativo encontrado.</div>';
     } catch (error) { target.innerHTML = '<div class="empty">Não foi possível carregar os restaurantes agora.</div>'; }
   }
