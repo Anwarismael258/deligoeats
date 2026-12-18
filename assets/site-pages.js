@@ -21,11 +21,85 @@
       if (!response.ok) throw new Error('Falha ao carregar restaurantes');
       var allItems = (await response.json()).filter(function (item) { return item.is_open === true; });
       window.allRestaurants = allItems;
-      var search = (document.getElementById('pageRestaurantSearch').value || '').toLowerCase();
-      var category = document.getElementById('pageCategory').value;
+      var searchInput = document.getElementById('pageRestaurantSearch');
+      var categoryInput = document.getElementById('pageCategory');
+      if (!searchInput || !categoryInput) return;
+      var search = (searchInput.value || '').toLowerCase();
+      var category = categoryInput.value;
       var items = allItems.filter(function (item) { return (!search || (item.name + ' ' + (item.description || '')).toLowerCase().includes(search)) && (!category || item.category === category); });
       target.innerHTML = items.length ? items.map(function (item) { return '<article class="restaurant" onclick="openRestaurant(\'' + item.id + '\')"><img class="rest-img" src="' + (item.image_url || 'assets/deligo-icon.png') + '"><div class="rest-body"><h3>' + item.name + '</h3><div class="meta"><span>' + (item.category || 'Restaurante') + ' · ' + (item.neighborhood || item.city || 'Maputo') + '</span><span class="rating">★ ' + (item.rating || 'Novo') + '</span></div></div></article>'; }).join('') : '<div class="empty">Nenhum restaurante ativo encontrado.</div>';
     } catch (error) { target.innerHTML = '<div class="empty">Não foi possível carregar os restaurantes agora.</div>'; }
+  }
+
+
+  function setSeo(title, description, path, structuredData) {
+    document.title = title + ' | DeliGo Eats';
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', description);
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', 'https://www.deligoeats.com' + path);
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', title + ' | DeliGo Eats');
+    var ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', description);
+    var ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', 'https://www.deligoeats.com' + path);
+    var oldData = document.getElementById('pageStructuredData');
+    if (oldData) oldData.remove();
+    if (structuredData) {
+      var script = document.createElement('script');
+      script.id = 'pageStructuredData';
+      script.type = 'application/ld+json';
+      script.textContent = JSON.stringify(structuredData);
+      document.head.appendChild(script);
+    }
+  }
+
+  var seoPages = {
+    home: ['Entrega de comida e restaurantes em Moçambique', 'Descubra restaurantes activos, explore menus e prepare pedidos com DeliGo Eats em Moçambique.', '/'],
+    restaurantes: ['Restaurantes activos em Moçambique', 'Encontre restaurantes activos no DeliGo Eats, pesquise por nome, categoria e localização e descubra menus.', '/restaurantes'],
+    parceiros: ['Seja parceiro restaurante', 'Cadastre o seu restaurante no DeliGo Eats e alcance novos clientes em Moçambique.', '/parceiros'],
+    entregadores: ['Trabalhe como entregador', 'Junte-se à rede de entregadores DeliGo Eats e faça entregas na sua zona.', '/entregadores'],
+    faq: ['Perguntas frequentes', 'Respostas sobre pedidos, restaurantes, pagamentos e entregas no DeliGo Eats.', '/faq'],
+    contacto: ['Contacto', 'Entre em contacto com a equipa DeliGo Eats para apoio, parcerias e informações.', '/contacto'],
+    termos: ['Termos de utilização', 'Consulte os termos de utilização da plataforma DeliGo Eats.', '/termos'],
+    privacidade: ['Política de privacidade', 'Consulte a política de privacidade do DeliGo Eats.', '/privacidade']
+  };
+
+  async function renderRestaurantDetail(route) {
+    var match = route.match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+    if (!match) {
+      pageView.innerHTML = shell('Restaurante não encontrado', 'Este endereço não corresponde a um restaurante disponível.', '<a class="red page-button" href="/restaurantes">Ver restaurantes</a>');
+      return;
+    }
+    pageView.innerHTML = shell('A carregar restaurante…', 'Informação pública do restaurante no DeliGo Eats.', '<div class="empty">A carregar informação…</div>');
+    try {
+      var offset = 0, found = null, batch = [];
+      do {
+        var response = await fetch(SUPA + '/rest/v1/rpc/get_public_restaurants', {
+          method: 'POST', headers: headers,
+          body: JSON.stringify({ p_search: null, p_category: null, p_neighborhood: null, p_city: null, p_sort_by: 'rating', p_limit: 100, p_offset: offset })
+        });
+        if (!response.ok) throw new Error('Falha ao consultar restaurantes');
+        batch = await response.json();
+        found = batch.find(function (item) { return item.id === match[1] && item.is_open === true; }) || null;
+        offset += 100;
+      } while (!found && batch.length === 100 && offset < 10000);
+      if (!found) {
+        pageView.innerHTML = shell('Restaurante indisponível', 'Este restaurante já não está activo ou não está disponível publicamente.', '<a class="red page-button" href="/restaurantes">Explorar restaurantes activos</a>');
+        return;
+      }
+      window.allRestaurants = window.allRestaurants || [];
+      if (!window.allRestaurants.some(function (item) { return item.id === found.id; })) window.allRestaurants.push(found);
+      var place = [found.neighborhood, found.city].filter(Boolean).join(', ');
+      var description = [found.name, found.category || 'Restaurante', place, found.description].filter(Boolean).join(' — ');
+      var path = '/restaurante/' + route.split('/').pop();
+      var data = { '@context': 'https://schema.org', '@type': 'Restaurant', name: found.name, url: 'https://www.deligoeats.com' + path, image: found.image_url || 'https://www.deligoeats.com/favicon.png', servesCuisine: found.category || 'Comida', address: { '@type': 'PostalAddress', addressLocality: found.neighborhood || found.city || 'Moçambique', addressCountry: 'MZ' }, isPartOf: { '@type': 'WebSite', name: 'DeliGo Eats', url: 'https://www.deligoeats.com/' } };
+      setSeo(found.name + (place ? ' em ' + place : ''), description, path, data);
+      pageView.innerHTML = shell(found.name, description, '<article class="restaurant-detail"><img class="rest-img" style="height:auto;max-height:360px" src="' + (found.image_url || 'assets/deligo-icon.png') + '" alt="' + found.name + '"><div class="rest-body"><p><strong>' + (found.category || 'Restaurante') + '</strong> · ' + (place || 'Moçambique') + '</p><p>' + (found.description || 'Descubra os pratos disponíveis neste restaurante através do DeliGo Eats.') + '</p><p class="rating">★ ' + (found.rating || 'Novo') + '</p><button class="red" onclick="openRestaurant(\'' + found.id + '\')">Ver menu e produtos</button></div></article><p><a class="more" href="/restaurantes">← Ver todos os restaurantes</a></p>');
+    } catch (error) {
+      pageView.innerHTML = shell('Não foi possível carregar', 'Tente novamente ou consulte a lista de restaurantes activos.', '<a class="red page-button" href="/restaurantes">Ver restaurantes</a>');
+    }
   }
 
   function renderPage(route) {
@@ -37,7 +111,9 @@
     }
     main.style.display = 'none';
     pageView.style.display = 'block';
-    if (route === 'restaurantes') return renderRestaurantsPage();
+    if (route === 'restaurantes') { setSeo.apply(null, seoPages.restaurantes); return renderRestaurantsPage(); }
+    if (route.indexOf('restaurante/') === 0) return renderRestaurantDetail(route);
+    if (seoPages[route]) setSeo.apply(null, seoPages[route]);
     if (route === 'parceiros') return pageView.innerHTML = shell('Para parceiros', 'Faça parte da rede DeliGo e venda mais com levantamentos rápidos.', '<div class="info-grid"><div><h2>Como cadastrar</h2><p>Crie a sua conta de parceiro, envie os dados do restaurante e aguarde a validação da equipa DeliGo.</p></div><div><h2>Comissões claras</h2><p>As condições comerciais, comissões e prazos de pagamento são apresentados durante o cadastro e no contrato do parceiro.</p></div><div><h2>Pagamentos</h2><p>Depois da confirmação das vendas, os levantamentos são processados pelos canais disponíveis, incluindo M-Pesa e e-Mola.</p></div></div><a class="red page-button" href="/app/#/register?role=restaurant">Cadastrar restaurante</a>');
     if (route === 'entregadores') return pageView.innerHTML = shell('Para entregadores', 'Trabalhe com a DeliGo e faça entregas na sua zona.', '<div class="info-grid"><div><h2>Requisitos</h2><p>Documento de identificação, telefone ativo, meio de transporte e disponibilidade para realizar entregas.</p></div><div><h2>Como se inscrever</h2><p>Crie a sua conta, escolha o perfil de entregador e envie os dados solicitados para análise.</p></div><div><h2>Operação simples</h2><p>Receba pedidos, acompanhe a rota e consulte o seu histórico através do app web.</p></div></div><a class="red page-button" href="/app/#/register?role=courier">Inscrever-me como entregador</a>');
     if (route === 'contacto') return pageView.innerHTML = shell('Contacto', 'Estamos disponíveis para clientes, parceiros e entregadores.', '<div class="contact-grid"><div><h2>Fale connosco</h2><p>Email geral: <a href="mailto:geral@deligotriunfal.site">geral@deligotriunfal.site</a></p><p>Contactos, carreiras e parcerias: <a href="https://deligotriunfal.site" target="_blank" rel="noopener">deligotriunfal.site</a></p></div><form onsubmit="event.preventDefault();this.reset();document.getElementById(\'contactSuccess\').textContent=\'Mensagem preparada. A nossa equipa responderá em breve.\'"><input required placeholder="Nome"><input required type="email" placeholder="Email"><textarea required placeholder="Como podemos ajudar?"></textarea><button class="red" type="submit">Enviar mensagem</button><p id="contactSuccess"></p></form></div>');
