@@ -11,7 +11,7 @@
     if (legal && !legal.dataset.extended) {
       legal.dataset.extended = '1';
       legal.insertAdjacentHTML('afterbegin',
-        '<a href="https://deligotriunfal.site" target="_blank" rel="noopener">Contactos, carreiras e parcerias</a>' +
+        '<a href="https://deligotriunfal.com" target="_blank" rel="noopener">Contactos, carreiras e parcerias</a>' +
         '<a href="https://sarca.digital" target="_blank" rel="noopener">Uber / SARCA</a>' +
         '<a href="https://www.m24solutions.online/" target="_blank" rel="noopener">Profissionais · Mestre24</a>' +
         '<a href="mailto:geral@deligotriunfal.site">geral@deligotriunfal.site</a>');
@@ -20,6 +20,7 @@
 
   var originalAddToCart = window.addToCart;
   var originalOpenCart = window.openCart;
+  var originalOpenRestaurant = window.openRestaurant;
   var currentRestaurantId = null;
   var currentRestaurantName = '';
 
