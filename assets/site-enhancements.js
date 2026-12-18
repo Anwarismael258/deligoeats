@@ -20,6 +20,7 @@
 
   var originalAddToCart = window.addToCart;
   var originalOpenCart = window.openCart;
+  var originalOpenRestaurant = window.openRestaurant;
   var currentRestaurantId = null;
   var currentRestaurantName = '';
 
