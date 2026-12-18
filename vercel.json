@@ -2,7 +2,17 @@
   "version": 2,
   "cleanUrls": true,
   "rewrites": [
-    {"source": "/app", "destination": "/app/index.html"},
-    {"source": "/(.*)", "destination": "/index.html"}
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/app", "destination": "/app/index.html" },
+    { "source": "/restaurantes", "destination": "/index.html" },
+    { "source": "/clientes", "destination": "/index.html" },
+    { "source": "/parceiros", "destination": "/index.html" },
+    { "source": "/entregadores", "destination": "/index.html" },
+    { "source": "/faq", "destination": "/index.html" },
+    { "source": "/contacto", "destination": "/index.html" },
+    { "source": "/termos", "destination": "/index.html" },
+    { "source": "/privacidade", "destination": "/index.html" },
+    { "source": "/restaurante/:slug", "destination": "/index.html" },
+    { "source": "/:path*", "destination": "/index.html" }
   ]
 }
