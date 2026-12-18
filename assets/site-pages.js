@@ -57,7 +57,7 @@
     pageView.style.display = 'none';
     main.parentNode.insertBefore(pageView, main);
     var nav = document.querySelector('nav');
-    if (nav) nav.innerHTML = '<a href="/">Início</a><a href="/restaurantes">Restaurantes</a><a href="/parceiros">Parceiros</a><a href="/entregadores">Entregadores</a><a href="/faq">FAQ</a><a href="/contacto">Contacto</a>';
+    if (nav) nav.innerHTML = '<a href="/">Início</a><a href="/restaurantes">Restaurantes</a><a href="/clientes">Clientes</a><a href="/parceiros">Restaurantes parceiros</a><a href="/entregadores">Estafetas</a><a href="/faq">FAQ</a><a href="/contacto">Contacto</a>';
     document.querySelector('.legal')?.insertAdjacentHTML('afterbegin', '<a href="/termos">Termos</a><a href="/privacidade">Privacidade</a>');
     window.addEventListener('hashchange', navigate);
     navigate();
