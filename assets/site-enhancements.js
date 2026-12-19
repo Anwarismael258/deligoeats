@@ -5,7 +5,7 @@
       logo.setAttribute('aria-label', 'DeliGo Eats');
       logo.querySelectorAll('span, em').forEach(function (node) { node.remove(); });
       var img = logo.querySelector('img');
-      if (img) img.alt = 'DeliGo Eats';
+      if (img) { img.src = '/assets/deligo-eats-icon.svg'; img.alt = 'DeliGo Eats'; }
     }
 
   }
